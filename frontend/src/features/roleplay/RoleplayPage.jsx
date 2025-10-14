@@ -77,9 +77,25 @@ export default function RoleplayPage(){
       <div>
         <ConversationPanel messages={messages} />
         <div style={{marginTop:12}}>
-          <AudioButton onClick={()=> recording ? stop().then(handleSend) : start()} recording={recording}>
-            {loading ? 'Sending...' : recording? 'Stop & Send' : 'Record'}
-          </AudioButton>
+          <div style={{display:'flex', gap:8, alignItems:'center'}}>
+            <AudioButton onClick={()=> recording ? stop().then(handleSend) : start()} recording={recording}>
+              {loading ? 'Sending...' : recording? 'Stop & Send' : 'Record'}
+            </AudioButton>
+            <button
+              onClick={()=>{
+                if(!confirm('¿Limpiar conversación y reiniciar?')) return
+                // cancel any speech currently playing
+                if(typeof window !== 'undefined' && window.speechSynthesis){
+                  try{ window.speechSynthesis.cancel() }catch(e){}
+                }
+                setMessages([])
+                clear()
+              }}
+              style={{padding:'8px 12px', background:'#e6e6e6', borderRadius:6, border:'1px solid #ccc'}}
+            >
+              Clear & Reset
+            </button>
+          </div>
         </div>
         {error && <div style={{color:'red', marginTop:10}}>Error: {error}</div>}
         {audioBlob && <div style={{marginTop:8}}>Audio ready — size: {Math.round(audioBlob.size/1024)} KB</div>}
